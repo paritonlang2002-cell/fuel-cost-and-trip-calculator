@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Fuel Cost and Trip Calculator</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: Arial, Helvetica, sans-serif;
+            background: #080808;
+            color: #ffffff;
+        }
+
+        .calculator-container {
+            width: 100%;
+            padding: 25px 15px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .calculator-card {
+            width: min(100%, 650px);
+            padding: 40px 35px;
+            background: #151515;
+            border: 1px solid #303030;
+            border-radius: 18px;
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.5);
+        }
+
+        .calculator-card h1 {
+            margin-bottom: 10px;
+            font-size: 27px;
+            font-weight: 500;
+            text-align: center;
+            letter-spacing: 1px;
+        }
+
+        .description {
+            margin-bottom: 30px;
+            color: #aaaaaa;
+            font-size: 14px;
+            text-align: center;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 9px;
+            color: #cccccc;
+            font-size: 14px;
+        }
+
+        .input-group input,
+        .input-group select {
+            width: 100%;
+            padding: 14px;
+            background: #0c0c0c;
+            border: 1px solid #353535;
+            border-radius: 8px;
+            color: #ffffff;
+            font-size: 16px;
+            outline: none;
+        }
+
+        .input-group input:focus,
+        .input-group select:focus {
+            border-color: #888888;
+        }
+
+        .input-group input::placeholder {
+            color: #666666;
+        }
+
+        .calculate-button {
+            width: 100%;
+            margin-top: 5px;
+            padding: 15px;
+            background: #eeeeee;
+            border: none;
+            border-radius: 8px;
+            color: #111111;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .calculate-button:hover {
+            background: #cccccc;
+        }
+
+        .result-section {
+            margin-top: 30px;
+            padding: 25px;
+            background: #0c0c0c;
+            border: 1px solid #303030;
+            border-radius: 12px;
+            text-align: center;
+        }
+
+        .result-section h2 {
+            margin-bottom: 15px;
+            color: #aaaaaa;
+            font-size: 15px;
+            font-weight: 400;
+        }
+
+        .total-cost {
+            margin-bottom: 20px;
+            font-size: clamp(35px, 8vw, 55px);
+            font-weight: bold;
+            color: #ffffff;
+            overflow-wrap: anywhere;
+        }
+
+        .result-details {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            padding-top: 20px;
+            border-top: 1px solid #303030;
+        }
+
+        .detail-item p:first-child {
+            margin-bottom: 8px;
+            color: #888888;
+            font-size: 12px;
+        }
+
+        .detail-item p:last-child {
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .reset-button {
+            width: 100%;
+            margin-top: 15px;
+            padding: 13px;
+            background: #252525;
+            border: 1px solid #444444;
+            border-radius: 8px;
+            color: #ffffff;
+            font-size: 14px;
+            cursor: pointer;
+        }
+
+        .reset-button:hover {
+            background: #353535;
+        }
+
+        .status {
+            min-height: 20px;
+            margin-top: 15px;
+            color: #aaaaaa;
+            font-size: 13px;
+            text-align: center;
+        }
+
+        @media (max-width: 500px) {
+            .calculator-card {
+                padding: 30px 20px;
+            }
+
+            .calculator-card h1 {
+                font-size: 23px;
+            }
+
+            .result-section {
+                padding: 20px 12px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <main class="calculator-container">
+        <div class="calculator-card">
+
+            <h1>Fuel Cost Calculator</h1>
+
+            <p class="description">
+                Calculate your estimated trip fuel expenses.
+            </p>
+
+            <div class="input-group">
+                <label for="distance">Trip Distance (km)</label>
+                <input type="number" id="distance" placeholder="Enter distance" min="0" step="any">
+            </div>
+
+            <div class="input-group">
+                <label for="mileage">Vehicle Mileage (km/litre)</label>
+                <input type="number" id="mileage" placeholder="Enter mileage" min="0" step="any">
+            </div>
+
+            <div class="input-group">
+                <label for="fuelPrice">Fuel Price (₹/litre)</label>
+                <input type="number" id="fuelPrice" placeholder="Enter fuel price" min="0" step="any">
+            </div>
+
+            <button class="calculate-button" onclick="calculateCost()">
+                Calculate Trip Cost
+            </button>
+
+            <section class="result-section">
+
+                <h2>Estimated Total Fuel Cost</h2>
+
+                <div id="totalCost" class="total-cost">₹0.00</div>
+
+                <div class="result-details">
+
+                    <div class="detail-item">
+                        <p>Fuel Required</p>
+                        <p id="fuelRequired">0 L</p>
+                    </div>
+
+                    <div class="detail-item">
+                        <p>Cost per Kilometer</p>
+                        <p id="costPerKm">₹0.00</p>
+                    </div>
+
+                </div>
+
+            </section>
+
+            <button class="reset-button" onclick="resetCalculator()">
+                Reset Calculator
+            </button>
+
+            <p id="status" class="status"></p>
+
+        </div>
+    </main>
+
+    <script>
+        const distanceInput = document.getElementById("distance");
+        const mileageInput = document.getElementById("mileage");
+        const fuelPriceInput = document.getElementById("fuelPrice");
+
+        const totalCostElement = document.getElementById("totalCost");
+        const fuelRequiredElement = document.getElementById("fuelRequired");
+        const costPerKmElement = document.getElementById("costPerKm");
+        const statusElement = document.getElementById("status");
+
+        function calculateCost() {
+            const distance = Number(distanceInput.value);
+            const mileage = Number(mileageInput.value);
+            const fuelPrice = Number(fuelPriceInput.value);
+
+            if (
+                distanceInput.value === "" ||
+                mileageInput.value === "" ||
+                fuelPriceInput.value === "" ||
+                !Number.isFinite(distance) ||
+                !Number.isFinite(mileage) ||
+                !Number.isFinite(fuelPrice) ||
+                distance <= 0 ||
+                mileage <= 0 ||
+                fuelPrice <= 0
+            ) {
+                statusElement.textContent = "Please enter valid positive values in all fields.";
+                return;
+            }
+
+            const fuelRequired = distance / mileage;
+            const totalCost = fuelRequired * fuelPrice;
+            const costPerKm = fuelPrice / mileage;
+
+            totalCostElement.textContent = "₹" + totalCost.toFixed(2);
+
+            fuelRequiredElement.textContent =
+                fuelRequired.toFixed(2) + " L";
+
+            costPerKmElement.textContent =
+                "₹" + costPerKm.toFixed(2);
+
+            statusElement.textContent = "Trip cost calculated successfully.";
+        }
+
+        function resetCalculator() {
+            distanceInput.value = "";
+            mileageInput.value = "";
+            fuelPriceInput.value = "";
+
+            totalCostElement.textContent = "₹0.00";
+            fuelRequiredElement.textContent = "0 L";
+            costPerKmElement.textContent = "₹0.00";
+
+            statusElement.textContent = "";
+        }
+    </script>
+
+</body>
+
+</html>
